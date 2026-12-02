@@ -1,0 +1,12 @@
+name: Feature Request
+description: Suggest a new feature or improvement for TabSlate
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Description
+      description: Describe the feature and how it would improve your N-panel workflow.
+    validations:
+      required: true

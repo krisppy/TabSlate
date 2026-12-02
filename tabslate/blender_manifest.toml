@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "tabslate"
+version = "1.0.0"
+name = "TabSlate"
+tagline = "Organize, reorder, rename/merge, and hide Blender 3D Viewport N-panel tabs cleanly"
+maintainer = "Kris Pruekvimolphan"
+type = "add-on"
+
+blender_version_min = "4.2.0"
+website = "https://github.com/krisppy/TabSlate"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+[permissions]
+network = "Optional GitHub Releases update check"
