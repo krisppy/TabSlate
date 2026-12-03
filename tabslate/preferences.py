@@ -26,7 +26,7 @@ class TABSLATE_UL_tabs(bpy.types.UIList):
         eye_icon = "HIDE_ON" if item.hidden else "HIDE_OFF"
         op_hide = row.operator("tabslate.toggle_hide", text="", icon=eye_icon, emboss=False)
         op_hide.index = index
-        row.label(text=f"{item.orig_name} ({item.panel_count})")
+        row.label(text=item.orig_name)
 
 
 class TabSlatePreferences(bpy.types.AddonPreferences):

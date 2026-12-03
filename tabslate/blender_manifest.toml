@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "tabslate"
-version = "1.0.0"
+version = "1.0.1"
 name = "TabSlate"
-tagline = "Organize, reorder, rename/merge, and hide Blender 3D Viewport N-panel tabs cleanly"
+tagline = "Click-and-drag 3D Viewport N-panel add-on tab organizer with persistent ordering and hide/show"
 maintainer = "Kris Pruekvimolphan"
 type = "add-on"
 

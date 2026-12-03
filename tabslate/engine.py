@@ -1,6 +1,8 @@
-"""Core N-panel discovery, topological sorting, reordering, renaming, and hiding engine for TabSlate."""
+"""Core N-panel discovery, topological sorting, reordering, and hiding engine for TabSlate."""
 
-_ORIG_STATE = {}  # panel_cls -> {"category": str, "has_own_poll": bool, "poll": Any}
+BUILTIN_EXCLUDED_TABS = frozenset({"item", "tool", "view", "edit", "misc"})
+
+_ORIG_STATE = {}  # panel_cls -> {"category": str, "has_own_category": bool, "has_own_poll": bool, "poll": Any}
 
 
 def _iter_panel_subclasses(root_cls):
@@ -10,15 +12,23 @@ def _iter_panel_subclasses(root_cls):
         yield from _iter_panel_subclasses(sub)
 
 
-def _record_original_state(cls):
+def _is_builtin_module(cls):
+    mod = str(getattr(cls, "__module__", "") or "")
+    return mod == "bl_ui" or mod.startswith("bl_ui.")
+
+
+def _record_original_state(cls, orig_cat=None):
     """Capture a panel's original bl_category and poll attribute once."""
     if cls in _ORIG_STATE:
         return
-    orig_cat = str(getattr(cls, "bl_category", "") or "").strip() or "Misc"
+    has_own_category = "bl_category" in cls.__dict__
+    if orig_cat is None:
+        orig_cat = str(getattr(cls, "bl_category", "") or "").strip()
     has_own_poll = "poll" in cls.__dict__
     orig_poll = cls.__dict__.get("poll") if has_own_poll else None
     _ORIG_STATE[cls] = {
         "category": orig_cat,
+        "has_own_category": has_own_category,
         "has_own_poll": has_own_poll,
         "poll": orig_poll,
     }
@@ -29,12 +39,48 @@ def get_original_category(cls):
     return _ORIG_STATE[cls]["category"]
 
 
+def _resolve_addon_category(cls, id_to_cls, builtin_ids, builtin_cats):
+    """Resolve effective tab category for an add-on panel, or None if native/excluded."""
+    own_cat = str(getattr(cls, "bl_category", "") or "").strip()
+    resolved_cat = own_cat
+
+    visited = {cls}
+    cur = cls
+    while True:
+        parent_id = str(getattr(cur, "bl_parent_id", "") or "").strip()
+        if not parent_id:
+            break
+        if parent_id in builtin_ids:
+            return None
+        parent_cls = id_to_cls.get(parent_id)
+        if parent_cls is None or parent_cls in visited:
+            break
+        visited.add(parent_cls)
+        if _is_builtin_module(parent_cls):
+            return None
+        if not resolved_cat:
+            parent_cat = str(getattr(parent_cls, "bl_category", "") or "").strip()
+            if parent_cat:
+                resolved_cat = parent_cat
+        cur = parent_cls
+
+    if not resolved_cat:
+        return None
+    if resolved_cat.lower() in builtin_cats:
+        return None
+    return resolved_cat
+
+
 def discover_addon_panels():
-    """Return registered add-on VIEW_3D UI panels (excluding Blender built-in bl_ui panels)."""
+    """Return registered add-on VIEW_3D UI panels (excluding Blender built-in tabs/panels)."""
     import bpy  # type: ignore
 
-    found = []
+    all_view3d_ui = []
     seen = set()
+    id_to_cls = {}
+    builtin_ids = set()
+    builtin_cats = set(BUILTIN_EXCLUDED_TABS)
+
     for cls in _iter_panel_subclasses(bpy.types.Panel):
         if cls in seen:
             continue
@@ -45,10 +91,25 @@ def discover_addon_panels():
             continue
         if getattr(cls, "bl_region_type", "") != "UI":
             continue
-        mod = str(getattr(cls, "__module__", "") or "")
-        if mod.startswith("bl_ui.") or mod == "bl_ui":
+
+        all_view3d_ui.append(cls)
+        bl_id = str(getattr(cls, "bl_idname", "") or cls.__name__)
+        id_to_cls[bl_id] = cls
+
+        if _is_builtin_module(cls):
+            builtin_ids.add(bl_id)
+            cat = str(getattr(cls, "bl_category", "") or "").strip()
+            if cat:
+                builtin_cats.add(cat.lower())
+
+    found = []
+    for cls in all_view3d_ui:
+        if _is_builtin_module(cls):
             continue
-        _record_original_state(cls)
+        resolved_cat = _resolve_addon_category(cls, id_to_cls, builtin_ids, builtin_cats)
+        if resolved_cat is None:
+            continue
+        _record_original_state(cls, orig_cat=resolved_cat)
         found.append(cls)
     return found
 
@@ -176,7 +237,9 @@ def apply_layout(cfg):
     registered_count = 0
     for cls, orig_cat, is_hidden in target_sequence:
         try:
-            cls.bl_category = orig_cat
+            state = _ORIG_STATE.get(cls) or {}
+            if state.get("has_own_category", True) or not getattr(cls, "bl_parent_id", ""):
+                cls.bl_category = orig_cat
             if is_hidden:
                 cls.poll = classmethod(_hidden_poll)
             else:
@@ -212,7 +275,8 @@ def restore_defaults(cfg):
         if not state:
             continue
         try:
-            cls.bl_category = state["category"]
+            if state.get("has_own_category", True) or not getattr(cls, "bl_parent_id", ""):
+                cls.bl_category = state["category"]
             _restore_poll(cls)
             bpy.utils.register_class(cls)
             restored += 1
