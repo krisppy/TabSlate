@@ -3,7 +3,7 @@
 bl_info = {
     "name": "TabSlate",
     "author": "Kris Pruekvimolphan",
-    "version": (1, 0, 2),
+    "version": (1, 0, 3),
     "blender": (4, 2, 0),
     "location": "3D Viewport Header > TabSlate Drag Organizer & Preferences",
     "description": "Click-and-drag N-panel tab organizer with persistent ordering and hide/show",

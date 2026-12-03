@@ -183,6 +183,43 @@ def _restore_poll(cls):
             pass
 
 
+def _fix_hidden_active_categories(hidden_set):
+    """Switch any 3D Viewport N-panel currently on a hidden tab to a safe built-in tab."""
+    if not hidden_set:
+        return
+    try:
+        import bpy  # type: ignore
+
+        wm = getattr(bpy.context, "window_manager", None)
+        if wm is None:
+            return
+        hidden_lower = {str(h).strip().lower() for h in hidden_set}
+        for win in wm.windows:
+            scr = getattr(win, "screen", None)
+            if scr is None:
+                continue
+            for area in scr.areas:
+                if area.type != "VIEW_3D":
+                    continue
+                for region in area.regions:
+                    if region.type != "UI":
+                        continue
+                    active_cat = str(getattr(region, "active_panel_category", "") or "").strip()
+                    if (
+                        active_cat in hidden_set
+                        or active_cat.lower() in hidden_lower
+                        or active_cat == "UNSUPPORTED"
+                    ):
+                        for candidate in ("Item", "Tool", "View"):
+                            try:
+                                region.active_panel_category = candidate
+                                break
+                            except Exception:
+                                continue
+    except Exception:
+        pass
+
+
 def _tag_redraw_view3d():
     try:
         import bpy  # type: ignore
@@ -249,6 +286,7 @@ def apply_layout(cfg):
         except Exception:
             pass
 
+    _fix_hidden_active_categories(hidden_set)
     _tag_redraw_view3d()
     return len(ordered_tabs), registered_count
 

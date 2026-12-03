@@ -20,6 +20,7 @@ def _get_shader():
 def _draw_rect(x, y, w, h, color):
     if w <= 0 or h <= 0:
         return
+    gpu.state.blend_set("ALPHA")
     sh = _get_shader()
     verts = ((x, y), (x + w, y), (x + w, y + h), (x, y + h))
     batch = batch_for_shader(sh, "TRIS", {"pos": verts}, indices=((0, 1, 2), (0, 2, 3)))
@@ -57,6 +58,7 @@ class TABSLATE_OT_drag_organizer(bpy.types.Operator):
 
     _handle = None
     _area = None
+    _active_token = 0
 
     def _ui_scale(self, context):
         try:
@@ -288,6 +290,7 @@ class TABSLATE_OT_drag_organizer(bpy.types.Operator):
             except Exception:
                 pass
             TABSLATE_OT_drag_organizer._handle = None
+        TABSLATE_OT_drag_organizer._active_token += 1
         if self._area is not None:
             try:
                 self._area.tag_redraw()
@@ -297,7 +300,12 @@ class TABSLATE_OT_drag_organizer(bpy.types.Operator):
     def invoke(self, context, event):
         if context.area is None or context.area.type != "VIEW_3D":
             return {"CANCELLED"}
+        if TABSLATE_OT_drag_organizer._handle is not None:
+            self._cleanup()
+            return {"CANCELLED"}
         self._cleanup()
+        TABSLATE_OT_drag_organizer._active_token += 1
+        self._token = TABSLATE_OT_drag_organizer._active_token
         self._area = context.area
         self._scroll_px = 0
         self._hover_idx = -1
@@ -314,6 +322,11 @@ class TABSLATE_OT_drag_organizer(bpy.types.Operator):
         return {"RUNNING_MODAL"}
 
     def modal(self, context, event):
+        if (
+            TABSLATE_OT_drag_organizer._handle is None
+            or getattr(self, "_token", -1) != TABSLATE_OT_drag_organizer._active_token
+        ):
+            return {"CANCELLED", "PASS_THROUGH"}
         if self._area is None:
             self._cleanup()
             return {"CANCELLED"}
