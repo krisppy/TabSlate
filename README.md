@@ -2,7 +2,7 @@
 
 # TabSlate — Click-and-Drag N-Panel Tab Organizer for Blender
 
-**TabSlate** (`v1.0.2`) is a lightweight, zero-dependency Blender (`4.2 LTS` – `5.3+`) extension that lets you organize 3D Viewport N-panel add-on tabs with live **click-and-drag** reordering.
+**TabSlate** (`v1.0.3`) is a lightweight, zero-dependency Blender (`4.2 LTS` – `5.3+`) extension that lets you organize 3D Viewport N-panel add-on tabs with live **click-and-drag** reordering.
 
 > **Support Development ($3+ on Gumroad):** TabSlate is open-source (GPL-3.0). If it saves you time in Blender, please consider picking it up for **$3+ on [Gumroad](https://pkrisppy.gumroad.com/l/hsgqag)** — every purchase directly helps support ongoing maintenance and new free 3D tools.
 
@@ -20,9 +20,9 @@
 
 ## Installation
 
-1. Download `tabslate-v1.0.2.zip` from [Gumroad](https://pkrisppy.gumroad.com/l/hsgqag) or [GitHub Releases](https://github.com/krisppy/TabSlate/releases).
+1. Download `tabslate-v1.0.3.zip` from [Gumroad](https://pkrisppy.gumroad.com/l/hsgqag) or [GitHub Releases](https://github.com/krisppy/TabSlate/releases).
 2. In Blender (`4.2+`), go to **Edit → Preferences → Get Extensions** (or **Add-ons → Install from Disk...**).
-3. Select `tabslate-v1.0.2.zip` and enable **TabSlate**.
+3. Select `tabslate-v1.0.3.zip` and enable **TabSlate**.
 4. Click the **TabSlate** icon in the 3D Viewport header to drag-reorder or hide tabs.
 
 ## Community & Support
