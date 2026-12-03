@@ -14,6 +14,10 @@
 - **Zero N-Panel Clutter:** Lives in the **3D Viewport Header** and **Add-on Preferences** — never adds another tab to your sidebar.
 - **Safe by Design:** Automatically excludes Blender's built-in `Item`, `Tool`, `View`, `Edit`, and `Misc` tabs (plus native `bl_ui` sub-panels), preserves `bl_parent_id` parent-before-child hierarchy and `bl_order`, and includes 1-click **Reset / Restore Defaults**.
 
+<p align="center">
+  <img src="assets/tabslate-config-panel.png" alt="TabSlate Click-and-Drag Panel" width="320">
+</p>
+
 ## Installation
 
 1. Download `tabslate-v1.0.1.zip` from [Gumroad](https://pkrisppy.gumroad.com/l/hsgqag) or [GitHub Releases](https://github.com/krisppy/TabSlate/releases).
