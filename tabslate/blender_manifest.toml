@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "tabslate"
-version = "1.0.1"
+version = "1.0.2"
 name = "TabSlate"
 tagline = "Click-and-drag 3D Viewport N-panel add-on tab organizer with persistent ordering and hide/show"
 maintainer = "Kris Pruekvimolphan"

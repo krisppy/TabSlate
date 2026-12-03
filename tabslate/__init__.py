@@ -3,7 +3,7 @@
 bl_info = {
     "name": "TabSlate",
     "author": "Kris Pruekvimolphan",
-    "version": (1, 0, 1),
+    "version": (1, 0, 2),
     "blender": (4, 2, 0),
     "location": "3D Viewport Header > TabSlate Drag Organizer & Preferences",
     "description": "Click-and-drag N-panel tab organizer with persistent ordering and hide/show",
@@ -18,12 +18,13 @@ if "engine" in locals():
     importlib.reload(config)
     importlib.reload(engine)
     importlib.reload(updater)
+    importlib.reload(icons)
     importlib.reload(preferences)
     importlib.reload(operators)
     importlib.reload(overlay)
     importlib.reload(ui)
 else:
-    from . import config, engine, operators, overlay, preferences, ui, updater
+    from . import config, engine, icons, operators, overlay, preferences, ui, updater
 
 _CLASSES = (
     preferences.TabSlateItem,
@@ -62,6 +63,7 @@ def _on_load_post(_dummy):
 
 
 def register():
+    icons.register()
     for cls in _CLASSES:
         bpy.utils.register_class(cls)
     bpy.types.VIEW3D_HT_header.append(ui.draw_header_button)
@@ -82,3 +84,4 @@ def unregister():
             bpy.utils.unregister_class(cls)
         except Exception:
             pass
+    icons.unregister()
